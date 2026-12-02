@@ -38,7 +38,24 @@ npm run serve   # builds, then serves dist/ at http://localhost:8080
 3. Open the verification email from the registrar and click the link within 15 days, or the domain is suspended.
 4. Keep auto-renew on. Indian cards often decline automatic foreign renewals, so also set a reminder to check the renewal date.
 
-**C. Publish the site (Cloudflare Pages, free)**
+**C. Publish the site (Cloudflare Workers, free)**
+
+Cloudflare's current setup flow creates a Worker that serves the built site; `wrangler.jsonc` tells it to serve `dist/`.
+1. **Workers & Pages > Create > Import a repository**, sign in to GitHub, allow access to this repository, and select it.
+2. Settings:
+   - Project name: `suraj-sir-website` (must match `name` in `wrangler.jsonc`)
+   - Build command: `node build.mjs`
+   - Deploy command: `npx wrangler deploy`
+   - **Protect with Cloudflare Access: off** (otherwise the public can't see the site)
+   - Advanced settings > Build variables: `SITE_URL` = `https://www.yourdomain.com`
+3. **Deploy**. Check the site at its `*.workers.dev` address.
+4. In the Worker, **Settings > Domains & Routes > Add > Custom domain**: add `www.yourdomain.com`, then `yourdomain.com`.
+5. **Rules > Redirect Rules > Create rule from template > Redirect from Root to WWW** for the domain.
+6. **Analytics & Logs > Web Analytics > Add a site**, choose the domain (free, no cookies).
+
+Pages use clean addresses on the live site (`/about`, not `/about.html`). For a local preview with .html files, run `npm run serve`, which builds with `CLEAN_URLS=0`.
+
+**Alternative: Cloudflare Pages**
 1. **Workers & Pages > Create > Pages > Connect to Git**, sign in to GitHub, allow Cloudflare access to this repository, and select it.
 2. Settings:
    - Production branch: the repository's default branch (the one holding the site)

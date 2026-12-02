@@ -49,7 +49,10 @@
   let docs = null;
   let df = new Map();
   let avgLen = 1;
-  const loadIndex = fetch(form.getAttribute('action').replace(/ask\.html$/, 'assets/search-index.json'))
+  // The live site uses clean addresses (ask, about); local previews keep .html.
+  const ext = /\.html$/.test(form.getAttribute('action')) ? '.html' : '';
+  const page = (name) => (name === 'index' ? (ext ? 'index.html' : './') : name + ext);
+  const loadIndex = fetch(form.getAttribute('action').replace(/ask(\.html)?$/, 'assets/search-index.json'))
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
     .then((data) => {
       docs = data.docs.map((d) => {
@@ -153,7 +156,7 @@
     for (let i = best + 1; i < sentences.length && out.length + sentences[i].length <= max; i++) out += ' ' + sentences[i].trim();
     return out.length > max + 60 ? out.slice(0, max).replace(/\s+\S*$/, '') + '…' : out;
   };
-  const href = (u) => form.getAttribute('action').replace(/ask\.html$/, '') + u;
+  const href = (u) => form.getAttribute('action').replace(/ask(\.html)?$/, '') + u;
 
   const render = (q) => {
     const { hits, terms } = search(q);
@@ -166,7 +169,7 @@
           <h2 class="ask-h">We haven't written about that yet</h2>
           <p>None of our pages answers <q>${esc(q)}</q> closely enough. Try different words, or send the question to the office.</p>
           <p><a class="btn btn-ink" href="${esc(waLink ? waLink.href : '#')}">Send this question on WhatsApp</a></p>
-          <p><a class="text-link" href="${href('practice-areas.html')}">Browse all practice areas</a></p>
+          <p><a class="text-link" href="${href(page('practice-areas'))}">Browse all practice areas</a></p>
         </div>`;
       return;
     }
@@ -183,7 +186,7 @@
       more.push(h);
     }
     const calcTip = /default|chargesheet|charge sheet|60 days|90 days|187|167/i.test(q)
-      ? `<a class="ask-tool" href="${href('index.html#default-bail')}"><strong>Default bail date calculator</strong><span>Enter the date of first remand to see the chargesheet deadline.</span></a>`
+      ? `<a class="ask-tool" href="${href(page('index') + '#default-bail')}"><strong>Default bail date calculator</strong><span>Enter the date of first remand to see the chargesheet deadline.</span></a>`
       : '';
     results.innerHTML = `
       <article class="ask-answer">
@@ -207,7 +210,7 @@
     loadIndex
       .then(() => render(q))
       .catch(() => {
-        results.innerHTML = '<p>The search could not load. Please refresh the page, or browse the <a href="legal-guides.html">legal guides</a>.</p>';
+        results.innerHTML = '<p>The search could not load. Please refresh the page, or browse the <a href="' + page('legal-guides') + '">legal guides</a>.</p>';
       });
     try { history.replaceState(null, '', `?q=${encodeURIComponent(q)}`); } catch (e) {}
   };

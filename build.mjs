@@ -17,7 +17,26 @@ const BUILT = new Date().toISOString().slice(0, 10);
 const pages = []; // { file, priority } for the sitemap
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const abs = (file) => `${site.url}/${file === 'index.html' ? '' : file}`;
+// Cloudflare serves pages without ".html" (/about.html redirects to /about), so the live
+// site links to clean addresses. CLEAN_URLS=0 keeps ".html" for local previews and the demo.
+const CLEAN = process.env.CLEAN_URLS !== '0';
+const pretty = (u) => {
+  if (!CLEAN) return u;
+  const [p, ...rest] = u.split('#');
+  const path = p.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '');
+  return path + (rest.length ? '#' + rest.join('#') : '');
+};
+const abs = (file) => `${site.url}/${pretty(file === 'index.html' ? '' : file)}`;
+// Rewrites relative links to .html pages in the finished HTML (href and form action).
+const cleanLinks = (html) =>
+  html.replace(/(href|action)="([^"]*)"/g, (m, attr, val) => {
+    if (/^([a-z]+:|#|\/\/)/i.test(val)) return m;
+    const [p, ...rest] = val.split(/(?=[#?])/);
+    if (!p.endsWith('.html')) return m;
+    let path = p.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '');
+    if (path === '') path = './';
+    return `${attr}="${path}${rest.join('')}"`;
+  });
 const fmtDate = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 const byPracticeSlug = Object.fromEntries(practice.map((p) => [p.slug, p]));
 
@@ -164,7 +183,8 @@ const crumbsHtml = (rel, crumbs) =>
 // ---------- page shell ----------
 
 function render({ file, title, description, body, active, schema = [], crumbs, ogType = 'website', priority = 0.7, noindex = false, scripts = [] }) {
-  const rel = '../'.repeat(file.split('/').length - 1);
+  // The not-found page can be served at any address, so it links from the site root.
+  const rel = file === '404.html' && CLEAN ? '/' : '../'.repeat(file.split('/').length - 1);
   const graph = [...schema];
   if (crumbs) graph.push(crumbsSchema(crumbs));
   const suffixed = `${title} | ${site.shortName}`;
@@ -208,7 +228,7 @@ ${footer(rel)}
 `;
   const out = path.join(OUT, file);
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  fs.writeFileSync(out, html);
+  fs.writeFileSync(out, CLEAN ? cleanLinks(html) : html);
   if (!noindex) pages.push({ file, priority });
 }
 
@@ -948,7 +968,7 @@ render({
 // ---------- assets, sitemap, robots, llms.txt ----------
 
 fs.cpSync('assets', path.join(OUT, 'assets'), { recursive: true });
-fs.writeFileSync(path.join(OUT, 'assets', 'search-index.json'), JSON.stringify({ built: BUILT, docs: searchDocs }));
+fs.writeFileSync(path.join(OUT, 'assets', 'search-index.json'), JSON.stringify({ built: BUILT, docs: searchDocs.map((d) => ({ ...d, u: pretty(d.u) })) }));
 
 fs.writeFileSync(
   path.join(OUT, 'sitemap.xml'),
