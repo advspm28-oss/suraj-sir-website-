@@ -2,7 +2,7 @@
 // Build command: node build.mjs   Deploy command: npx wrangler deploy
 // Custom domains (www. and the root) are attached to the Worker in the Cloudflare dashboard.
 {
-  "name": "suraj-sir-website",
+  "name": "suraj-sir-websitee",
   "account_id": "7094767cb6c2c7f3c6a0bd59e9c8298c",
   "compatibility_date": "2025-11-01",
   "assets": {
