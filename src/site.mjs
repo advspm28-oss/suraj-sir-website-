@@ -4,10 +4,8 @@
 // Items marked TODO need confirming by the advocate before launch.
 
 export const site = {
-  // TODO: replace with the real domain once it is bought. It can also be set
-  // without editing code: the build reads a SITE_URL environment variable
-  // (set it in the hosting dashboard, e.g. SITE_URL=https://www.yourdomain.com).
-  url: (process.env.SITE_URL || 'https://www.example.com').replace(/\/+$/, ''),
+  // The live address. The SITE_URL environment variable, if set on the host, overrides it.
+  url: (process.env.SITE_URL || 'https://www.advocatespmadewadjamadar.com').replace(/\/+$/, ''),
   lang: 'en-IN',
 
   firm: 'Adv. S. P. Madewad Jamadar & Associates',

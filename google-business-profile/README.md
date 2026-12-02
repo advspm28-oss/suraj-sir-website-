@@ -167,9 +167,9 @@ Then add **real photos taken at the office**, which help most: the building from
 
 1. In the profile, set **Website** to the home page, with this tag added so visits from the profile can be measured:
    ```
-   https://YOUR-DOMAIN/?utm_source=google&utm_medium=organic&utm_campaign=gbp
+   https://www.advocatespmadewadjamadar.com/?utm_source=google&utm_medium=organic&utm_campaign=gbp
    ```
-2. Set **Appointment link** to the contact page: `https://YOUR-DOMAIN/contact.html`
+2. Set **Appointment link** to the contact page: `https://www.advocatespmadewadjamadar.com/contact`
 3. Open the profile in Google Maps, tap **Share**, and send two things to whoever maintains the website:
    - the link from **Copy link**, for `gbpUrl` in `src/site.mjs`. The "Get directions" buttons and the schema markup then point to the profile;
    - on a computer, the address inside `src="..."` from **Embed a map**, for `mapEmbedUrl`. The map then appears on the home and contact pages.
