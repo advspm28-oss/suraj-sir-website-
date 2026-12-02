@@ -1,5 +1,6 @@
 // Cloudflare Workers configuration: serves the built site in dist/ as static files.
 // Build command: node build.mjs   Deploy command: npx wrangler deploy
+// Custom domains (www. and the root) are attached to the Worker in the Cloudflare dashboard.
 {
   "name": "suraj-sir-website",
   "account_id": "7094767cb6c2c7f3c6a0bd59e9c8298c",
@@ -7,9 +8,5 @@
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
-  },
-  "routes": [
-    { "pattern": "www.advocatespmadewadjamadar.com", "custom_domain": true },
-    { "pattern": "advocatespmadewadjamadar.com", "custom_domain": true }
-  ]
+  }
 }
