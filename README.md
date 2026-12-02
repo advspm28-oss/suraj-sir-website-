@@ -26,20 +26,36 @@ npm run serve   # builds, then serves dist/ at http://localhost:8080
 - When the Google Business Profile is ready, paste its link into `gbpUrl` and its map embed address into `mapEmbedUrl` (see `google-business-profile/README.md`, Step 4).
 - Have the advocate review the practice pages, guides and privacy policy.
 
-## Deploying on Cloudflare Pages (recommended, free, allows business use)
+## Deploying on Cloudflare (domain and hosting)
 
-1. Create a free account at https://dash.cloudflare.com/sign-up.
-2. **Workers & Pages > Create > Pages > Connect to Git**, and choose this GitHub repository.
-3. Settings:
-   - Production branch: the branch holding the site (merge it into `main` first, or pick the current branch).
+**A. Account**
+1. Sign up at https://dash.cloudflare.com/sign-up and verify the email.
+2. Turn on two-step login: **My Profile > Authentication**.
+
+**B. Buy the domain (Cloudflare Registrar, sold at cost)**
+1. **Domain Registration > Register Domains**, search for the name and buy it for one year. Pay by card (the card must allow international payments) or PayPal.
+2. Fill in the registrant contact details accurately; they stay private.
+3. Open the verification email from the registrar and click the link within 15 days, or the domain is suspended.
+4. Keep auto-renew on. Indian cards often decline automatic foreign renewals, so also set a reminder to check the renewal date.
+
+**C. Publish the site (Cloudflare Pages, free)**
+1. **Workers & Pages > Create > Pages > Connect to Git**, sign in to GitHub, allow Cloudflare access to this repository, and select it.
+2. Settings:
+   - Production branch: the repository's default branch (the one holding the site)
+   - Framework preset: None
    - Build command: `node build.mjs`
    - Build output directory: `dist`
-   - Environment variable: `SITE_URL` = `https://www.yourdomain.com`
-4. Deploy. The site gets a free `*.pages.dev` address with HTTPS.
-5. **Custom domains > Set up a domain**: add `yourdomain.com` and `www.yourdomain.com`. If the domain was bought at Cloudflare, this is automatic; otherwise change the domain's nameservers at the registrar to the two Cloudflare gives you.
-6. Turn on **Web Analytics** for the site (free, no cookies) to count visits.
-7. In Google Search Console (https://search.google.com/search-console), add the domain, verify it through Cloudflare DNS, and submit `https://www.yourdomain.com/sitemap.xml`.
+   - Environment variable (Production): `SITE_URL` = `https://www.yourdomain.com`
+3. **Save and Deploy**. Check the site at its `*.pages.dev` address.
+4. **Custom domains > Set up a domain**: add `www.yourdomain.com`, then `yourdomain.com`. DNS records are created automatically because the domain is on the same account.
+5. Send visitors on `yourdomain.com` to `www`: **Rules > Redirect Rules > Create rule from template > Redirect from Root to WWW**.
+6. **Metrics > Web Analytics**: enable it (free, no cookies).
 
-Every push to the production branch rebuilds and republishes the site. `_headers` sets basic security headers, and `404.html` is served for missing pages.
+**D. After launch**
+1. Google Search Console (https://search.google.com/search-console): add a **Domain** property, verify it with Cloudflare when offered, and submit `https://www.yourdomain.com/sitemap.xml`.
+2. Optional: **Email > Email Routing** forwards an address such as `office@yourdomain.com` to the firm's Gmail for free.
+3. Put the website address on the Google Business Profile (see `google-business-profile/README.md`, Step 4).
+
+Every push to the production branch rebuilds and republishes the site within a minute or two. `_headers` sets basic security headers, and `404.html` is served for missing pages.
 
 `vercel.json` is also included, but Vercel's free Hobby plan is for non-commercial use only, so a law firm would need its paid plan.
